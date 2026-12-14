@@ -1,0 +1,12 @@
+{
+  "name": "btc-15m-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Real-time BTC 15-minute candle monitor with final-3-minute scanner, market-implied probability tracking and historical research log.",
+  "type": "module",
+  "engines": { "node": ">=22.4" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
