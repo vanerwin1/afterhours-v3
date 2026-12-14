@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC 15m Monitor</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">₿</span> BTC 15-Minute Monitor <span class="sub">BTC/USDT · final-3-minute scanner</span></div>
+  <div class="status-row">
+    <span class="chip" id="feedChip"><i class="dot"></i><span>Feed: connecting…</span></span>
+    <span class="chip" id="marketChip"><i class="dot"></i><span>Market data: …</span></span>
+    <span class="chip" id="conn"><i class="dot"></i><span>Server</span></span>
+    <button id="notifyBtn" class="btn">Enable notifications</button>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="card hero">
+    <div class="hero-top">
+      <div>
+        <div class="kicker">BTC / USDT · <span id="feedLabel">—</span></div>
+        <div class="price" id="price">—</div>
+        <div class="delta" id="delta">—</div>
+      </div>
+      <div class="scanner" id="scanner">
+        <div class="scanner-state" id="scannerState">SCANNER IDLE</div>
+        <div class="scanner-sub" id="scannerSub">—</div>
+      </div>
+    </div>
+    <div class="candle-row">
+      <div><label>Candle</label><span id="candleWin">—</span></div>
+      <div><label>Open</label><span id="open">—</span><em id="openSrc"></em></div>
+      <div><label>High</label><span id="high">—</span></div>
+      <div><label>Low</label><span id="low">—</span></div>
+      <div class="cd"><label>Closes in</label><span id="countdown">--:--</span></div>
+    </div>
+    <div class="progress"><div class="zone" id="zone"></div><div class="bar" id="bar"></div></div>
+    <canvas id="spark" height="140"></canvas>
+  </section>
+
+  <section class="card probs">
+    <h2>UP / DOWN probabilities</h2>
+    <div class="prob-block" id="mkt">
+      <div class="pb-head"><span class="tag tag-market">MARKET DATA</span><span class="pb-title" id="mktTitle">Market-implied</span><span class="age" id="mktAge"></span></div>
+      <div class="split"><div class="up"><label>UP</label><b id="mktUp">—</b><small id="mktUpBA"></small></div>
+      <div class="down"><label>DOWN</label><b id="mktDown">—</b><small id="mktDownBA"></small></div></div>
+      <div class="meter"><div id="mktMeter"></div></div>
+      <div class="note" id="mktNote"></div>
+    </div>
+    <div class="prob-block" id="man">
+      <div class="pb-head"><span class="tag tag-manual">MANUAL ENTRY</span><span class="pb-title">Robinhood screen (you type it)</span><span class="age" id="manAge"></span></div>
+      <form id="manForm" class="man-form">
+        <input id="manUp" inputmode="decimal" placeholder="UP ¢" aria-label="UP price in cents">
+        <input id="manDown" inputmode="decimal" placeholder="DOWN ¢" aria-label="DOWN price in cents">
+        <button class="btn" type="submit">Record</button>
+        <button class="btn ghost" type="button" id="manClear">Clear</button>
+      </form>
+      <div class="note" id="manNote">Optional. Type the prices Robinhood shows you during the final 3 minutes; valid for 30 s per entry.</div>
+    </div>
+    <div class="prob-block" id="mdl">
+      <div class="pb-head"><span class="tag tag-model">ESTIMATE · NOT MARKET DATA</span><span class="pb-title">Independent model</span></div>
+      <div class="split"><div class="up"><label>P(UP)</label><b id="mdlUp">—</b></div><div class="down"><label>P(DOWN)</label><b id="mdlDown">—</b></div></div>
+      <div class="meter"><div id="mdlMeter"></div></div>
+      <div class="note" id="mdlNote">Random-walk estimate from realized 1-min volatility. Approximation only.</div>
+    </div>
+  </section>
+
+  <section class="card ladder-card">
+    <h2>Range ladder <small id="tolNote"></small></h2>
+    <div class="ladder" id="ladder"></div>
+    <div class="note">Highlighted rows = current reading. ● = already observed this candle. Readings outside 55/45–75/25 are ignored.</div>
+  </section>
+
+  <section class="card stats-card">
+    <div class="h2row"><h2>Historical research</h2>
+      <div class="tabs" id="statTabs"></div>
+      <a class="btn ghost" href="/api/export.csv">Export CSV</a></div>
+    <div class="note" id="statsNote"></div>
+    <div class="table-wrap"><table class="tbl" id="statsTbl"></table></div>
+    <div class="freq" id="freq"></div>
+  </section>
+
+  <section class="card log-card">
+    <div class="h2row"><h2>Observation log</h2>
+      <select id="logFilter"><option value="">All sources</option><option value="market">Market</option><option value="manual">Manual</option><option value="model">Model</option></select></div>
+    <div class="table-wrap log-wrap"><table class="tbl" id="logTbl"></table></div>
+  </section>
+</main>
+
+<footer class="disclaimer">
+  Market observations only — not trading recommendations. Market-implied values come from the configured exchange data source and may differ from the prices
+  Robinhood displays. Model estimates are independent approximations, not market data. Outcomes are measured on the BTC/USDT exchange candle; event contracts
+  settle on their own reference index (e.g. CF Benchmarks BRTI) and can resolve differently near the open price. Past frequencies do not imply future results.
+</footer>
+<div id="toasts"></div>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
